@@ -585,7 +585,29 @@ kbd{
     max-width:calc(100vw - 260px);overflow:hidden;text-overflow:ellipsis;
   }
 }
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* Mobile Forced-Landscape Overlay (touch devices in portrait) */
+.rotate-prompt{
+  display:none;position:fixed;inset:0;z-index:9999;
+  flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  padding:28px;text-align:center;
+  background:radial-gradient(circle at 50% 40%,#17423a,#0c231f 75%);
+  color:var(--text);
+}
+.rotate-prompt svg{
+  width:72px;height:72px;color:var(--lime);
+  animation:rotateHint 2.2s ease-in-out infinite;
+}
+.rotate-prompt strong{font-size:21px;font-weight:850;letter-spacing:.03em;color:#fffef3}
+.rotate-prompt span{font-size:14px;color:var(--text-dim);max-width:280px;line-height:1.55}
+@keyframes rotateHint{
+  0%,20%{transform:rotate(0deg)}
+  55%,80%{transform:rotate(-90deg)}
+  100%{transform:rotate(0deg)}
+}
+@media(pointer:coarse) and (orientation:portrait){
+  .rotate-prompt{display:flex}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -680,6 +702,16 @@ kbd{
   <audio id="bgm" src="school_song.mp3" loop preload="auto"></audio>
 </section>
 <dialog class="modal" id="dialog" aria-labelledby="dialogTitle"><div id="dialogBody"></div></dialog>
+<div class="rotate-prompt" id="rotatePrompt" role="alert" aria-live="polite">
+  <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <rect x="20" y="8" width="24" height="48" rx="4"/>
+    <path d="M29 50h6"/>
+    <path d="M12 32a20 20 0 0 1 6-14" stroke-dasharray="3 4"/>
+    <path d="M13 15l5 3-3 5"/>
+  </svg>
+  <strong>請將手機轉橫屏遊玩</strong>
+  <span>為確保最佳 3D 校園畫面與操作體驗，本遊戲僅支援橫屏模式。</span>
+</div>
 <script>
 window.__campusBooted=false;
 window.__campusBootTimer=setTimeout(function(){
@@ -9159,7 +9191,7 @@ function enterBball(){
   $('interact').hidden=true;
   bballPromptActive=false;
   updateBballHud();
-  say('已進入 NBA 2K 第三人稱籃球模式！');
+  say('已進入籃球射波模式！');
   chime([523.25,659.25,783.99]);
 }
 function exitBball(){
@@ -9725,7 +9757,7 @@ function updateHUD(cam,now) {
     if(doorDist>2.15) classDoorPrompt=null;
   }
   bballPromptActive=!bball.active&&!doorPromptActive&&!classDoorPrompt&&isOnCourt(x,y,z);
-  const promptText=bball.active?'':doorPromptActive?'按開門掣':classDoorPrompt?(classDoorPrompt.double?(classDoorPrompt.target?'閂雙開門':'開雙開門'):(classDoorPrompt.target?'閂班房門':'開班房門')):(bballPromptActive?'開始籃球射波（NBA 2K 模式）':'');
+  const promptText=bball.active?'':doorPromptActive?'按開門掣':classDoorPrompt?(classDoorPrompt.double?(classDoorPrompt.target?'閂雙開門':'開雙開門'):(classDoorPrompt.target?'閂班房門':'開班房門')):(bballPromptActive?'開始籃球射波':'');
   $('interact').hidden=!promptText;
   if(promptText) $('interact').lastElementChild.textContent=promptText;
   const ret=$('reticle');
@@ -10555,7 +10587,10 @@ function toggleFullscreen(){
   if(fsEl){
     (document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{});
   }else{
-    (viewport.requestFullscreen||viewport.webkitRequestFullscreen)?.call(viewport)?.catch?.(()=>{});
+    const req=(viewport.requestFullscreen||viewport.webkitRequestFullscreen)?.call(viewport);
+    if(req&&req.then){
+      req.then(()=>{ try{ if(coarse.matches&&screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(()=>{}); }catch{} }).catch(()=>{});
+    }
   }
 }
 function syncFsButtons(){
