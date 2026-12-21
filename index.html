@@ -140,7 +140,7 @@ button:disabled{cursor:default}
 .dock-btn:active{transform:scale(.95)}
 .dock-btn svg{flex:none;opacity:.92}
 .dock-btn.icon-only{width:38px;padding:0}
-.dock-btn[aria-pressed="true"]{background:var(--lime);color:var(--dark);border-color:#fffef3}
+.dock-btn[aria-pressed="true"]{background:var(--glass-hi);color:var(--lime);border-color:var(--glass-border-hi)}
 #helpToggle{display:none}
 .viewport.playing #helpToggle{display:inline-flex}
 .viewport.bball-active #helpToggle{display:none}
@@ -226,7 +226,7 @@ button:disabled{cursor:default}
 
 .toast{
   position:absolute;left:50%;top:var(--safe-t);translate:-50% 0;z-index:7;
-  max-width:min(88vw,460px);padding:7px 15px;border-radius:999px;
+  width:max-content;max-width:min(88vw,460px);padding:7px 15px;border-radius:999px;
   background:rgba(229,239,155,.95);color:var(--dark);
   border:1px solid rgba(255,254,243,.65);
   box-shadow:0 8px 24px rgba(6,20,17,.36);
@@ -237,20 +237,20 @@ button:disabled{cursor:default}
 /* Desktop Slim Bottom Shortcut Pill */
 .controlbar{
   position:absolute;left:50%;bottom:var(--safe-b);translate:-50% 0;z-index:3;
+  width:max-content;max-width:calc(100vw - 28px);
   display:flex;justify-content:center;align-items:center;pointer-events:none;
-  max-width:calc(100vw - 32px);
   transition:opacity .2s ease,transform .2s ease;
 }
-.controlbar span{
-  display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 10px;
-  background:rgba(11,31,27,.58);color:rgba(242,246,232,.9);
-  border:1px solid rgba(210,235,216,.18);border-radius:999px;
-  padding:6px 14px;font-size:12px;line-height:1.4;
+.controlbar > span{
+  display:inline-flex;align-items:center;flex-wrap:wrap;justify-content:center;gap:4px 8px;
+  background:rgba(11,31,27,.62);color:rgba(242,246,232,.92);
+  border:1px solid rgba(210,235,216,.2);border-radius:14px;
+  padding:7px 14px;font-size:12px;line-height:1.35;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  box-shadow:0 4px 16px rgba(6,20,17,.22);
+  box-shadow:0 4px 16px rgba(6,20,17,.26);
 }
 .viewport.controls-hidden .controlbar{opacity:0;transform:translate(-50%,10px);pointer-events:none}
-.ctrl-sep{opacity:.35;margin:0 1px}
+.ctrl-sep{opacity:.38;margin:0 1px;user-select:none}
 kbd{
   font:700 11px ui-monospace,SFMono-Regular,Menlo,system-ui,sans-serif;
   background:rgba(255,255,255,.14);min-width:19px;display:inline-block;text-align:center;
@@ -393,10 +393,10 @@ kbd{
 .shot-feedback.miss{color:#ff867c}
 .bball-tip{
   position:absolute;left:50%;bottom:var(--safe-b);translate:-50% 0;z-index:4;
-  max-width:calc(100vw - 28px);text-align:center;
+  width:max-content;max-width:calc(100vw - 28px);text-align:center;
   background:rgba(11,31,27,.68);color:#f4f7e4;
-  border:1px solid rgba(229,239,155,.35);border-radius:999px;
-  padding:6px 15px;font-size:12px;white-space:normal;pointer-events:none;
+  border:1px solid rgba(229,239,155,.35);border-radius:14px;
+  padding:7px 15px;font-size:12px;white-space:normal;pointer-events:none;
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
 }
 .shoot-btn{
