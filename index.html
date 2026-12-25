@@ -12066,7 +12066,7 @@ function makeRenderer() {
   function textureFor(item,existingTexture=null) {
     const surface=document.createElement('canvas');
     const style=item.style;
-    const texScale=coarse.matches?.5:1;
+    const texScale=hwTier==='low'?.5:coarse.matches?.75:1;
     surface.width=(style==='vertical'?256:1024)*texScale;
     surface.height=(style==='vertical'?1024:256)*texScale;
     const ctx=surface.getContext('2d');
@@ -12617,25 +12617,26 @@ function makeRenderer() {
   }
 
   let dynScale=1.0, emaMs=16.6, lastResizeAt=0, lowFpsStreakMs=0, lastAutoStepDownAt=0;
+  const rendererStartAt=performance.now();
   function markShadowDirty(){ shadowDirty=true; nearShadowDirty=true; }
 
   function frame(camera,ballPos,doorAngle=0,buttonPress=0,frameMs=16.6,boyPose=null,ballRot=null,bballVis=null) {
     const nowMs=performance.now();
     const {view,projection,eye,right,up,forward,scale,aspect}=camera;
     let qLevel=settings.lightQuality==='ultra'?3:settings.lightQuality==='high'?2:settings.lightQuality==='medium'?1:0;
-    if(settings.autoDpr){
+    if(settings.autoDpr && nowMs-rendererStartAt>2000){
       emaMs=emaMs*.92+clamp(frameMs,4,80)*.08;
       if(nowMs-lastResizeAt>750){
-        if(emaMs>24 && dynScale>.64){ dynScale=Math.max(.64,dynScale-.08); lastResizeAt=nowMs; }
-        else if(emaMs<15.5 && dynScale<1.0){ dynScale=Math.min(1.0,dynScale+.05); lastResizeAt=nowMs; }
+        if(emaMs>28 && dynScale>.80){ dynScale=Math.max(.80,dynScale-.06); lastResizeAt=nowMs; }
+        else if(emaMs<18.8 && dynScale<1.0){ dynScale=Math.min(1.0,dynScale+.05); lastResizeAt=nowMs; }
       }
-      if(dynScale<=.65 && emaMs>32 && qLevel>0){
+      if(dynScale<=.81 && emaMs>33 && qLevel>0){
         lowFpsStreakMs+=Math.min(frameMs,100);
         if(lowFpsStreakMs>2500 && nowMs-lastAutoStepDownAt>15000 && nowMs-lastQualityManualAt>15000){
           const next=['low','low','medium','high'][qLevel];
           settings.lightQuality=next;
           qLevel=Math.max(0,qLevel-1);
-          dynScale=.85;
+          dynScale=.90;
           lowFpsStreakMs=0;
           lastAutoStepDownAt=nowMs;
           shadowDirty=true;
@@ -12645,9 +12646,10 @@ function makeRenderer() {
       }else{
         lowFpsStreakMs=Math.max(0,lowFpsStreakMs-frameMs*0.5);
       }
-    }else if(dynScale!==1.0){ dynScale=1.0; lowFpsStreakMs=0; }
-    const baseDpr=Math.min(devicePixelRatio||1,hwTier==='low'?.90:coarse.matches?1.30:1.45);
-    const dpr=Math.max(.6,baseDpr*dynScale);
+    }else if(!settings.autoDpr && dynScale!==1.0){ dynScale=1.0; lowFpsStreakMs=0; }
+    const baseDpr=Math.min(devicePixelRatio||1,hwTier==='low'?1.10:coarse.matches?1.75:1.45);
+    const minDpr=hwTier==='low'?.85:1.0;
+    const dpr=Math.max(minDpr,baseDpr*dynScale);
     const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
     if(!w||!h) return;
     if(canvas.width!==w||canvas.height!==h){
