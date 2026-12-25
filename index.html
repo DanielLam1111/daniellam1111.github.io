@@ -10783,9 +10783,10 @@ for(const p of Object.values(LIGHT_PRESETS)){
 }
 
 function makeRenderer() {
-  const gl=canvas.getContext('webgl2',{alpha:false,antialias:!coarse.matches,powerPreference:coarse.matches?'default':'high-performance'})
-    ||canvas.getContext('webgl',{alpha:false,antialias:!coarse.matches,powerPreference:coarse.matches?'default':'high-performance'})
-    ||canvas.getContext('experimental-webgl',{alpha:false});
+  const wantAA=Boolean(settings.antialias);
+  const gl=canvas.getContext('webgl2',{alpha:false,antialias:wantAA,powerPreference:coarse.matches?'default':'high-performance'})
+    ||canvas.getContext('webgl',{alpha:false,antialias:wantAA,powerPreference:coarse.matches?'default':'high-performance'})
+    ||canvas.getContext('experimental-webgl',{alpha:false,antialias:wantAA});
   if(!gl) return null;
 
   function detectHardwareTier(ctx){
@@ -12645,7 +12646,7 @@ function makeRenderer() {
         lowFpsStreakMs=Math.max(0,lowFpsStreakMs-frameMs*0.5);
       }
     }else if(dynScale!==1.0){ dynScale=1.0; lowFpsStreakMs=0; }
-    const baseDpr=Math.min(devicePixelRatio||1,hwTier==='low'?.90:coarse.matches?1.10:1.45);
+    const baseDpr=Math.min(devicePixelRatio||1,hwTier==='low'?.90:coarse.matches?1.30:1.45);
     const dpr=Math.max(.6,baseDpr*dynScale);
     const w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
     if(!w||!h) return;
@@ -13050,6 +13051,8 @@ function loadSave(){
 }
 const save=loadSave();
 const hasSavedLightQuality=['ultra','high','medium','low'].includes(save.lightQuality);
+const isLikelyLowMobile=coarse.matches && ((Number(navigator.deviceMemory)>0 && Number(navigator.deviceMemory)<=3) || (Number(navigator.hardwareConcurrency)>0 && Number(navigator.hardwareConcurrency)<=4));
+const initLightQuality=hasSavedLightQuality?save.lightQuality:(coarse.matches?(isLikelyLowMobile?'low':'medium'):'high');
 let lastQualityManualAt=0;
 const settings={
   sound:save.sound===true,
@@ -13057,7 +13060,8 @@ const settings={
   still:typeof save.still==='boolean'?save.still:reduced.matches,
   sensitivity:clamp(Number(save.sensitivity)||5,1,10),
   timeOfDay:LIGHT_PRESETS[save.timeOfDay]?save.timeOfDay:'morning',
-  lightQuality:hasSavedLightQuality?save.lightQuality:(coarse.matches?'medium':'high'),
+  lightQuality:initLightQuality,
+  antialias:typeof save.antialias==='boolean'?save.antialias:(initLightQuality!=='low' && !isLikelyLowMobile),
   autoDpr:save.autoDpr!==false,
   powerSave:save.powerSave===true
 };
@@ -15015,7 +15019,7 @@ function settingsDialog(){
     label.append(wrap);
     fields.append(label);
   }
-  for(const [key,text,type] of [['sensitivity','視角靈敏度','range'],['autoDpr','動態解析度優化（防卡頓）','checkbox'],['powerSave','省電模式（鎖定 30fps）','checkbox'],['sound','提示音效','checkbox'],['still','減少步行晃動','checkbox']]){
+  for(const [key,text,type] of [['sensitivity','視角靈敏度','range'],['antialias','抗鋸齒 MSAA（重新整理生效）','checkbox'],['autoDpr','動態解析度優化（防卡頓）','checkbox'],['powerSave','省電模式（鎖定 30fps）','checkbox'],['sound','提示音效','checkbox'],['still','減少步行晃動','checkbox']]){
     const label=document.createElement('label'),input=document.createElement('input');
     label.textContent=text;
     input.type=type;
@@ -15026,6 +15030,7 @@ function settingsDialog(){
       settings[key]=type==='range'?Number(input.value):input.checked;
       persist();
       if(key==='sound'&&settings.sound) chime([659.25]);
+      if(key==='antialias') say('抗鋸齒設定將於重新整理後生效');
     });
     label.append(input);
     fields.append(label);
